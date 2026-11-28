@@ -136,6 +136,7 @@ export default function CheckoutPage() {
             {field('phone', 'Phone number', { type: 'tel', autoComplete: 'tel', minLength: 7, maxLength: 20 })}
           </div></fieldset>
           <fieldset><legend>Delivery address</legend><div className="stack">
+            <p className="note"><strong>Please check your delivery details.</strong> Make sure your address and phone number are complete and accurate. We’ll use them to deliver your order to the right place and contact you if needed.</p>
             <div className="two">{field('firstName', 'First name', { autoComplete: 'given-name' })}{field('lastName', 'Last name', { autoComplete: 'family-name' })}</div>
             {field('line1', 'Street address', { autoComplete: 'street-address' })}
             <div className="two">{field('city', 'City', { autoComplete: 'address-level2' })}{field('postal', 'Postal code (optional)', { required: false, autoComplete: 'postal-code' })}</div>

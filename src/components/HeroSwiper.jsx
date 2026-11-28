@@ -66,14 +66,16 @@ export default function HeroSwiper({ products, currency }) {
     >
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <h1>Fine jewelry, tracked to your door.</h1>
-          <p>Watches, chains and necklaces. Pay in USD, NGN, EUR or GBP, then follow your order from packing to delivery.</p>
-          <p className="hero-feature" aria-live={rotationPaused ? 'polite' : 'off'}><strong>{slide.label}</strong>{slide.summary ? `: ${slide.summary}` : ''}</p>
-          <div className="hero-actions">
-            <Link className="cta" to={slide.to}>{slide.cta}<ArrowRight /></Link>
-            <Link className="textlink" to="/track">Track an order</Link>
-          </div>
-        </div>
+  <h1>Fine jewelry, tracked to your door.</h1>
+  <p>Watches, chains and necklaces in solid gold, sterling silver and steel. Pay in NGN, USD, EUR or GBP — then follow your order from packing to doorstep.</p>
+  <p className="hero-feature" aria-live={rotationPaused ? 'polite' : 'off'}>
+    <strong>{slide.label}</strong>{slide.summary ? `: ${slide.summary}` : ''}
+  </p>
+  <div className="hero-actions">
+    <Link className="cta" to={slide.to}>{slide.cta}<ArrowRight /></Link>
+    <Link className="textlink" to="/track">Where's my order?</Link>
+  </div>
+</div>
 
         <div
           className="hero-stage"
