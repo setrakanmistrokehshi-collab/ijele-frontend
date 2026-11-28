@@ -25,7 +25,10 @@ export const accountApi = {
   signInWithGoogle: (credential) => unwrap(http.post('/user/google', { credential })),
   currentUser: () => unwrap(http.get('/user/me')),
   signOut: () => unwrap(http.post('/user/logout')),
+  deleteAccount: (confirmation) => unwrap(http.delete('/user/me', { data: { confirmation } })),
   listOrders: () => unwrap(http.get('/user/orders')),
+  requestOrderCancellation: (orderNumber) =>
+    unwrap(http.post(`/user/orders/${encodeURIComponent(orderNumber)}/cancel-request`)),
 };
 
 export const contactApi = { send: (message) => unwrap(http.post('/contact', message)) };

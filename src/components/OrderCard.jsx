@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { ordersApi } from '../services/api.js';
+import { toUserMessage } from '../services/httpClient.js';
 import { formatMoney } from '../utils/money.js';
 
 export const ORDER_STEPS = ['Order confirmed', 'Packed', 'Shipped', 'Delivered'];
@@ -6,9 +9,13 @@ export function OrderTimeline({ step }) {
   return <ol className="tl">{ORDER_STEPS.map((label, index) => <li key={label} className={index <= step ? 'd' : ''}>{label}</li>)}</ol>;
 }
 
-export default function OrderCard({ order, isUpdated = false }) {
+export default function OrderCard({ order, isUpdated = false, customerAccount = false, onOrderChanged }) {
+  const [isRequestingCancellation, setIsRequestingCancellation] = useState(false);
+  const [cancellationError, setCancellationError] = useState('');
   const placed = new Date(order.placedAt).toLocaleDateString('en', { dateStyle: 'medium' });
   const paid = ['paid', 'refund_pending', 'refunded'].includes(order.status);
+  const canRequestCancellation = customerAccount && ['pending', 'review', 'paid'].includes(order.status);
+  const shipmentHasStarted = (order.step ?? 0) >= 2;
   const shippingDetails = [
     order.carrier,
     order.trackingNumber && `Tracking: ${order.trackingNumber}`,
@@ -23,6 +30,21 @@ export default function OrderCard({ order, isUpdated = false }) {
     refund_pending: 'Refund processing',
     refunded: 'Refunded',
   })[order.status] ?? 'Order status unavailable';
+
+  async function requestCancellation() {
+    if (isRequestingCancellation || order.cancelRequestPending || shipmentHasStarted) return;
+    if (!window.confirm('Send a cancellation request to our team? Your order will not be cancelled until the request is reviewed.')) return;
+    setIsRequestingCancellation(true);
+    setCancellationError('');
+    try {
+      await ordersApi.requestOrderCancellation(order.orderNumber);
+      await onOrderChanged?.();
+    } catch (error) {
+      setCancellationError(toUserMessage(error));
+    } finally {
+      setIsRequestingCancellation(false);
+    }
+  }
 
   return (
     <article className="oc">
@@ -41,6 +63,23 @@ export default function OrderCard({ order, isUpdated = false }) {
       </ul>
       {paid && <OrderTimeline step={order.step} />}
       {shippingDetails && <p className="note oc-shipping">{shippingDetails}</p>}
+      {canRequestCancellation && (
+        <div className="stack">
+          {order.cancelRequestPending
+            ? <p className="note" role="status">Cancellation requested. Our team will review it; your order remains active until then.</p>
+            : <button
+              type="button"
+              className="cta quiet"
+              onClick={requestCancellation}
+              disabled={isRequestingCancellation || shipmentHasStarted}
+              aria-describedby={shipmentHasStarted ? `${order.orderNumber}-cancel-help` : undefined}
+            >
+              {isRequestingCancellation ? 'Sending request…' : 'Request cancellation'}
+            </button>}
+          {shipmentHasStarted && <p className="note" id={`${order.orderNumber}-cancel-help`}>Online cancellation is unavailable once an order is marked shipped or delivered.</p>}
+          {cancellationError && <p className="field-error" role="alert">{cancellationError}</p>}
+        </div>
+      )}
     </article>
   );
 }

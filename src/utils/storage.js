@@ -19,6 +19,15 @@ export const storage = {
 
 export const CHECKOUT_DRAFT_KEY = 'checkout_draft';
 export const CHECKOUT_ATTEMPT_KEY = 'checkout_attempt';
+export const ORDER_ALERT_SEEN_KEY = 'seenOrderSteps';
+
+export const removeStoredValue = (key) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable */
+  }
+};
 
 /**
  * sessionStorage that never throws. It lives only as long as the browser tab, so it suits drafts that hold personal

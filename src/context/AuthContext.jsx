@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { accountApi } from '../services/api.js';
 import { unlinkPushIdentity } from '../services/pushNotifications.js';
+import { CHECKOUT_ATTEMPT_KEY, CHECKOUT_DRAFT_KEY, ORDER_ALERT_SEEN_KEY, removeStoredValue, sessionDraft } from '../utils/storage.js';
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -30,6 +31,16 @@ export function AuthProvider({ children }) {
     unlinkPushIdentity();
   }, []);
 
-  const value = useMemo(() => ({ user, loading, signIn, signOut }), [user, loading, signIn, signOut]);
+  const deleteAccount = useCallback(async (confirmation) => {
+    await accountApi.deleteAccount(confirmation);
+    setUser(null);
+    window.google?.accounts?.id?.disableAutoSelect?.();
+    unlinkPushIdentity();
+    sessionDraft.remove(CHECKOUT_DRAFT_KEY);
+    sessionDraft.remove(CHECKOUT_ATTEMPT_KEY);
+    removeStoredValue(ORDER_ALERT_SEEN_KEY);
+  }, []);
+
+  const value = useMemo(() => ({ user, loading, signIn, signOut, deleteAccount }), [user, loading, signIn, signOut, deleteAccount]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

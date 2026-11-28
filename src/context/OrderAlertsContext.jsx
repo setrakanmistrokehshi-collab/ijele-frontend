@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { accountApi } from '../services/api.js';
-import { storage } from '../utils/storage.js';
+import { ORDER_ALERT_SEEN_KEY, storage } from '../utils/storage.js';
 import { useAuth } from './AuthContext.jsx';
 
-const SEEN_KEY = 'seenOrderSteps'; // { orderNumber: lastSeenStep } - no personal data
 const REFRESH_MS = 60_000;
 const PAYMENT_REFRESH_MS = 10_000;
 
@@ -17,7 +16,7 @@ export function OrderAlertsProvider({ children }) {
   const [loadedUser, setLoadedUser] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [failedUser, setFailedUser] = useState(null);
-  const [seen, setSeen] = useState(() => storage.get(SEEN_KEY, {}));
+  const [seen, setSeen] = useState(() => storage.get(ORDER_ALERT_SEEN_KEY, {}));
   const ordersRef = useRef([]);
   const userRef = useRef(user);
   userRef.current = user;
@@ -72,7 +71,7 @@ export function OrderAlertsProvider({ children }) {
   const error = failedUser === user ? loadError : null;
   const markSeen = useCallback(() => setSeen((previous) => {
     const next = { ...previous, ...Object.fromEntries(ordersRef.current.map((o) => [o.orderNumber, o.step])) };
-    storage.set(SEEN_KEY, next);
+    storage.set(ORDER_ALERT_SEEN_KEY, next);
     return next;
   }), []);
 
