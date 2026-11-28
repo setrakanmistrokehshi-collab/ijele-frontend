@@ -140,6 +140,7 @@ export default function OrdersPage({ justPaid = false }) {
             <input
               id="delete-account-confirmation"
               className="f"
+              type="text"
               autoComplete="off"
               value={deleteConfirmation}
               onChange={(event) => setDeleteConfirmation(event.target.value)}
