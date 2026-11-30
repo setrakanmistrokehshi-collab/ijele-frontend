@@ -19,7 +19,7 @@ const MAIN_LINKS = [
 ];
 
 export default function Header() {
-  const { count, openCart } = useCart();
+  const { count, openCart, setNotice } = useCart();
   const { currency, setCurrency, theme, toggleTheme } = useSettings();
   const { user, signOut } = useAuth();
   const { unseenCount } = useOrderAlerts();
@@ -38,6 +38,7 @@ export default function Header() {
     setSignOutError('');
     try {
       await signOut();
+      setNotice('Signed out successfully');
       closeMenu();
     } catch {
       setSignOutError('Could not sign out. Check your connection and try again.');

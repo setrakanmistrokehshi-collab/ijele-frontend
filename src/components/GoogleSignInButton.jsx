@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { accountApi, configApi } from '../services/api.js';
 import { toUserMessage } from '../services/httpClient.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 
 const GOOGLE_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 
@@ -18,6 +19,7 @@ function loadGoogleScript() {
 /** Renders Google's button when configured and reports setup failures when sign-in is required. */
 export default function GoogleSignInButton({ required = false }) {
   const { signIn } = useAuth();
+  const { setNotice } = useCart();
   const containerRef = useRef(null);
   const [message, setMessage] = useState('');
   const [availability, setAvailability] = useState('loading');
@@ -37,6 +39,7 @@ export default function GoogleSignInButton({ required = false }) {
           try {
             await signIn(credential);
             setMessage('');
+            setNotice('Signed in successfully');
           } catch (error) {
             setMessage(toUserMessage(error));
             prepareButton(googleClientId).catch(() => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { canAskForPushPermission, requestPushPermission } from '../services/pushNotifications.js';
+import { useCart } from '../context/CartContext.jsx';
 
 const DISMISSED_KEY = 'push_dismissed';
 const SHOW_AFTER_MS = 8000;
@@ -10,6 +11,7 @@ const SHOW_AFTER_MS = 8000;
  */
 export default function PushPrompt() {
   const [isVisible, setIsVisible] = useState(false);
+  const { setNotice } = useCart();
 
   useEffect(() => {
     if (localStorage.getItem(DISMISSED_KEY)) return undefined;
@@ -21,7 +23,7 @@ export default function PushPrompt() {
 
   async function handleAllow() {
     setIsVisible(false);
-    await requestPushPermission();
+    if (await requestPushPermission()) setNotice('Order alerts turned on');
   }
 
   function handleDismiss() {

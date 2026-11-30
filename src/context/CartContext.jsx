@@ -63,11 +63,17 @@ export function CartProvider({ children }) {
 
   const addItem = useCallback((product, option) => { dispatch({ type: 'add', item: toCartItem(product, option) }); setNotice('Added to your bag'); }, []);
   const value = useMemo(() => ({
-    items, isOpen, notice, addItem, refreshFromCatalog,
+    items, isOpen, notice, setNotice, addItem, refreshFromCatalog,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal: items.reduce((sum, item) => sum + item.prices[currency] * item.quantity, 0),
-    setQuantity: (key, quantity) => dispatch({ type: 'setQuantity', key, quantity }), // key = lineKey(item)
-    removeItem: (key) => dispatch({ type: 'remove', key }),
+    setQuantity: (key, quantity) => {
+      dispatch({ type: 'setQuantity', key, quantity });
+      setNotice(quantity > 0 ? 'Bag quantity updated' : 'Removed from your bag');
+    },
+    removeItem: (key) => {
+      dispatch({ type: 'remove', key });
+      setNotice('Removed from your bag');
+    },
     clearCart: () => dispatch({ type: 'clear' }),
     openCart: () => setIsOpen(true),
     closeCart: () => setIsOpen(false),
