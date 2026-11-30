@@ -62,6 +62,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const addItem = useCallback((product, option) => { dispatch({ type: 'add', item: toCartItem(product, option) }); setNotice('Added to your bag'); }, []);
+  const clearCart = useCallback(() => dispatch({ type: 'clear' }), []);
   const value = useMemo(() => ({
     items, isOpen, notice, setNotice, addItem, refreshFromCatalog,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
@@ -74,10 +75,10 @@ export function CartProvider({ children }) {
       dispatch({ type: 'remove', key });
       setNotice('Removed from your bag');
     },
-    clearCart: () => dispatch({ type: 'clear' }),
+    clearCart,
     openCart: () => setIsOpen(true),
     closeCart: () => setIsOpen(false),
-  }), [items, isOpen, notice, addItem, refreshFromCatalog, currency]);
+  }), [items, isOpen, notice, addItem, refreshFromCatalog, clearCart, currency]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

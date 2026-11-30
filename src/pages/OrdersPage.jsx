@@ -4,6 +4,7 @@ import { toUserMessage } from '../services/httpClient.js';
 import OrderCard from '../components/OrderCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useOrderAlerts } from '../context/OrderAlertsContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
 import { useSeo } from '../hooks/useSeo.js';
 import { linkPushIdentity } from '../services/pushNotifications.js';
 import { useFormValidation } from '../hooks/useFormValidation.js';
@@ -19,6 +20,7 @@ const CHECKOUT_ORDER_MAX_AGE_MS = 45 * 60 * 1000;
 export default function OrdersPage({ justPaid = false }) {
   useSeo({ title: 'My orders', path: '/orders', noindex: true });
   const { user, loading: authLoading, deleteAccount } = useAuth();
+  const { clearCart, setNotice } = useCart();
   const { orders: accountOrders, status: accountStatus, error: accountError, refresh, markSeen, isUpdated } = useOrderAlerts();
   const [guestOrders, setGuestOrders] = useState(null);
   const [error, setError] = useState('');
@@ -48,6 +50,12 @@ export default function OrdersPage({ justPaid = false }) {
       : ['cancelled', 'expired', 'failed'].includes(checkoutOrder?.status)
         ? 'This checkout did not complete. If you were charged, contact us with your order number.'
         : 'Your payment is being confirmed. Your order appears below once Bachs confirms it.';
+
+  useEffect(() => {
+    if (!justPaid || checkoutOrder?.status !== 'paid') return;
+    clearCart();
+    setNotice('Order confirmed. Your bag has been cleared.');
+  }, [justPaid, checkoutOrder?.status, clearCart, setNotice]);
 
   useEffect(() => {
     if (!justPaid) return;
