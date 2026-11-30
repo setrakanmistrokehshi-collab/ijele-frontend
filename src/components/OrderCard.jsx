@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ordersApi } from '../services/api.js';
+import { accountApi } from '../services/api.js';
 import { toUserMessage } from '../services/httpClient.js';
 import { formatMoney } from '../utils/money.js';
 
@@ -37,7 +37,7 @@ export default function OrderCard({ order, isUpdated = false, customerAccount = 
     setIsRequestingCancellation(true);
     setCancellationError('');
     try {
-      await ordersApi.requestOrderCancellation(order.orderNumber);
+      await accountApi.requestOrderCancellation(order.orderNumber);
       await onOrderChanged?.();
     } catch (error) {
       setCancellationError(toUserMessage(error));
